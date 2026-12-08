@@ -1,6 +1,6 @@
 import streamlit as st
 import chromadb
-import ollama
+from google import genai
 import hashlib
 
 from sentence_transformers import SentenceTransformer
@@ -19,6 +19,9 @@ st.set_page_config(
 )
 
 st.title("🤖 My Personal AI Assistant")
+client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"]
+ )
+GEMINI_MODEL="gemini-2.5-flash"
 
 st.write(
     "Upload your documents and ask questions "
@@ -219,16 +222,13 @@ def retrieve_documents(question):
         })
 
     return retrieved
-
-
 # --------------------------------
-# 7. GENERATE ANSWER USING OLLAMA
+# 7. GENERATE ANSWER USING GEMINI
 # --------------------------------
 
 def generate_answer(question, retrieved):
 
     if not retrieved:
-
         return (
             "I couldn't find relevant information "
             "in your uploaded documents."
@@ -272,17 +272,22 @@ def generate_answer(question, retrieved):
     ANSWER:
     """
 
-    response = ollama.chat(
-        model="llama3.2",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
-    )
+    try:
 
-    return response["message"]["content"]
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=prompt
+        )
+
+        if response.text:
+            return response.text
+
+        return "Gemini did not return a text response."
+
+    except Exception as e:
+
+        return f"Gemini API error: {str(e)}"
+
 
 
 # --------------------------------
