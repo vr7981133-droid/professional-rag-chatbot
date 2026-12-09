@@ -20,8 +20,8 @@ st.set_page_config(
 
 st.title("🤖 My Personal AI Assistant")
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"]
-                     )
-    model="gemini-3.5-flash-lite"
+ )
+model="gemini-3.5-flash-lite"
 
 st.write(
     "Upload your documents and ask questions "
